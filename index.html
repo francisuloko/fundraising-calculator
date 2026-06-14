@@ -105,7 +105,21 @@ body { font-family: 'Inter', sans-serif; background: var(--cream); color: var(--
 .add-row input { flex: 1; height: 40px; padding: 0 14px; font-family: 'Inter', sans-serif; font-size: 14px; color: var(--ink); background: var(--cream); border: 1.5px dashed rgba(184,150,46,.4); border-radius: var(--radius); outline: none; transition: border-color .2s, box-shadow .2s; }
 .add-row input:focus { border-color: var(--gold); border-style: solid; box-shadow: 0 0 0 3px rgba(184,150,46,.1); }
 .add-row input::placeholder { color: #BBBBBB; font-size: 13px; }
+@media (max-width: 560px) {
+  .add-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
 
+  .add-row input {
+    flex: none;
+    width: 100%;
+  }
+
+  .add-row button {
+    width: 100%;
+  }
+}
 /* ── Buttons ── */
 .btn { height: 40px; padding: 0 20px; font-family: 'Inter', sans-serif; font-size: 13.5px; font-weight: 500; letter-spacing: .02em; border-radius: var(--radius); cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; transition: background .18s, transform .1s; border: none; }
 .btn:active { transform: scale(.98); }
