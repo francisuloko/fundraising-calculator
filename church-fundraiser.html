@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Parish Fundraising Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --gold:      #B8962E;
+  --gold-lt:   #D4AF55;
+  --gold-pale: #F5EDD6;
+  --navy:      #1A2340;
+  --navy-mid:  #2C3B5E;
+  --cream:     #FAF7F2;
+  --white:     #FFFFFF;
+  --ink:       #1A1A1A;
+  --muted:     #6B6B6B;
+  --border:    rgba(184,150,46,0.22);
+  --border-lt: rgba(0,0,0,0.08);
+  --radius:    12px;
+  --radius-lg: 18px;
+  --shadow:    0 4px 32px rgba(26,35,64,0.08);
+  --shadow-sm: 0 2px 12px rgba(26,35,64,0.06);
+  --danger:    #C0392B;
+}
+html { scroll-behavior: smooth; }
+body { font-family: 'Inter', sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+
+/* ── Hero ── */
+.hero { background: var(--navy); position: relative; overflow: hidden; padding: 60px 24px 56px; text-align: center; }
+.hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 60% at 50% -10%, rgba(184,150,46,.18) 0%, transparent 70%),
+              radial-gradient(ellipse 40% 50% at 10% 110%, rgba(184,150,46,.08) 0%, transparent 60%);
+  pointer-events: none;
+}
+.cross-svg { width: 48px; height: 48px; opacity: .92; display: block; margin: 0 auto 20px; }
+.hero h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(2.2rem,5vw,3.4rem); font-weight: 600; color: var(--white); letter-spacing: -.01em; line-height: 1.15; position: relative; }
+.hero h1 em { font-style: italic; color: var(--gold-lt); }
+.hero-sub { margin-top: 12px; font-size: 15px; font-weight: 300; color: rgba(255,255,255,.62); letter-spacing: .02em; position: relative; }
+.gold-rule { width: 56px; height: 2px; background: linear-gradient(90deg, transparent, var(--gold-lt), transparent); margin: 20px auto 0; border-radius: 2px; }
+
+/* ── Main ── */
+.main { max-width: 1100px; margin: 0 auto; padding: 48px 20px 80px; }
+
+/* ── Single config card ── */
+.config-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 36px 40px; box-shadow: var(--shadow); margin-bottom: 40px; }
+@media (max-width: 640px) { .config-card { padding: 24px 20px; } }
+.card-title { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 600; color: var(--navy); margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+.card-title .ornament { display: inline-flex; width: 28px; height: 28px; background: var(--gold-pale); border-radius: 50%; align-items: center; justify-content: center; font-size: 13px; color: var(--gold); }
+
+/* ── Top row: target + currency ── */
+.top-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 190px;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 768px) {
+  .top-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field { display: flex; flex-direction: column; gap: 8px; }
+.field label { font-size: 11.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.field input, .field select {
+  height: 48px; padding: 0 16px;
+  font-family: 'Inter', sans-serif; font-size: 15px; color: var(--ink);
+  background: var(--cream); border: 1.5px solid var(--border-lt); border-radius: var(--radius);
+  outline: none; transition: border-color .2s, box-shadow .2s; appearance: none; -webkit-appearance: none;
+}
+.field input:focus, .field select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(184,150,46,.12); }
+.field input::placeholder { color: #BBBBBB; }
+.field select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B6B6B' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; cursor: pointer;
+}
+
+/* ── Divider ── */
+.divider { border: none; border-top: 1px solid var(--border-lt); margin: 22px 0; }
+
+/* ── Category section ── */
+.section-label { font-size: 11.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+
+.default-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 13px; background: var(--cream); border: 1px solid var(--border-lt); border-radius: 999px; font-size: 13px; color: var(--ink); }
+.chip .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.chip.general { font-style: italic; color: var(--muted); }
+
+.custom-rows { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.custom-row { display: flex; align-items: center; gap: 10px; }
+.custom-row .chip-custom { display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; background: var(--cream); border: 1px solid rgba(184,150,46,.3); border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--ink); }
+.custom-row .chip-custom .cbadge { font-size: 10px; background: var(--gold-pale); color: var(--gold); border: 1px solid rgba(184,150,46,.3); border-radius: 999px; padding: 1px 7px; font-weight: 500; }
+.btn-remove { width: 28px; height: 28px; padding: 0; background: #FDF0EE; border: 1px solid rgba(192,57,43,.2); border-radius: 50%; color: var(--danger); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .15s; flex-shrink: 0; }
+.btn-remove:hover { background: #FAD9D5; }
+.btn-remove svg { width: 10px; height: 10px; }
+
+.add-row { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
+.add-row input { flex: 1; height: 40px; padding: 0 14px; font-family: 'Inter', sans-serif; font-size: 14px; color: var(--ink); background: var(--cream); border: 1.5px dashed rgba(184,150,46,.4); border-radius: var(--radius); outline: none; transition: border-color .2s, box-shadow .2s; }
+.add-row input:focus { border-color: var(--gold); border-style: solid; box-shadow: 0 0 0 3px rgba(184,150,46,.1); }
+.add-row input::placeholder { color: #BBBBBB; font-size: 13px; }
+
+/* ── Buttons ── */
+.btn { height: 40px; padding: 0 20px; font-family: 'Inter', sans-serif; font-size: 13.5px; font-weight: 500; letter-spacing: .02em; border-radius: var(--radius); cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; transition: background .18s, transform .1s; border: none; }
+.btn:active { transform: scale(.98); }
+.btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+.btn-gold { background: var(--gold-pale); color: var(--gold); border: 1px solid rgba(184,150,46,.35); }
+.btn-gold:hover { background: #EEE0B8; }
+.btn-navy { background: var(--navy); color: var(--white); height: 48px; padding: 0 28px; font-size: 14px; }
+.btn-navy:hover { background: var(--navy-mid); }
+
+/* ── Generate button row ── */
+.gen-row { display: flex; justify-content: flex-end; margin-top: 26px; border-top: 1px solid var(--border-lt); padding-top: 22px; }
+
+/* ── Section heading ── */
+.section-heading { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+.section-heading h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 600; color: var(--navy); }
+.pill { font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; background: var(--gold-pale); color: var(--gold); padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(184,150,46,.3); }
+
+/* ── Template grid ── */
+.templates-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+
+/* ── Template card ── */
+.t-card { background: var(--white); border: 1px solid var(--border-lt); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; display: flex; flex-direction: column; transition: box-shadow .2s, transform .2s; }
+.t-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+.t-card-header { padding: 18px 22px 14px; border-bottom: 1px solid var(--border-lt); background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%); position: relative; overflow: hidden; }
+.t-card-header::after { content: ''; position: absolute; right: -20px; bottom: -20px; width: 80px; height: 80px; border-radius: 50%; background: rgba(184,150,46,.12); pointer-events: none; }
+.t-header-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.t-name { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 600; color: var(--white); margin-bottom: 2px; position: relative; }
+.t-desc { font-size: 12px; color: rgba(255,255,255,.55); font-weight: 300; }
+.t-total-badge { display: inline-flex; align-items: center; margin-top: 10px; background: rgba(184,150,46,.2); border: 1px solid rgba(184,150,46,.4); border-radius: 999px; padding: 4px 14px; font-size: 12.5px; font-weight: 600; color: var(--gold-lt); letter-spacing: .02em; position: relative; }
+.btn-dl { height: 30px; padding: 0 12px; font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 500; background: rgba(255,255,255,.1); color: rgba(255,255,255,.8); border: 1px solid rgba(255,255,255,.2); border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; transition: background .15s; flex-shrink: 0; position: relative; }
+.btn-dl:hover { background: rgba(255,255,255,.18); }
+.btn-dl svg { width: 13px; height: 13px; }
+
+/* ── Tier table ── */
+.t-table { width: 100%; border-collapse: collapse; flex: 1; }
+.t-table thead th { font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); background: #F8F6F1; padding: 9px 18px; text-align: left; border-bottom: 1px solid var(--border-lt); }
+.t-table thead th:nth-child(2), .t-table thead th:nth-child(3) { text-align: right; }
+.t-table tbody tr { transition: background .12s; }
+.t-table tbody tr:hover { background: #FDFBF7; }
+.t-table tbody td { padding: 9px 18px; font-size: 13px; border-bottom: 1px solid rgba(0,0,0,.04); color: var(--ink); vertical-align: middle; }
+.t-table tbody td:nth-child(2), .t-table tbody td:nth-child(3) { text-align: right; }
+.t-table tbody td:nth-child(2) { color: var(--muted); }
+.t-table tbody td:nth-child(3) { font-weight: 500; }
+.tier-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; flex-shrink: 0; vertical-align: middle; }
+.cbadge { font-size: 10px; background: var(--gold-pale); color: var(--gold); border: 1px solid rgba(184,150,46,.3); border-radius: 999px; padding: 1px 7px; margin-left: 5px; font-weight: 500; vertical-align: middle; }
+
+/* ── Summary rows ── */
+.t-table .row-amount-total td { background: #F3F0E8; font-weight: 600; font-size: 13px; border-top: 1.5px solid var(--border); border-bottom: none; color: var(--navy); }
+.t-table .row-persons-total td { background: var(--gold-pale); font-size: 12.5px; font-weight: 600; color: var(--gold); border-bottom: none; }
+.t-table .row-amount-total td:nth-child(2), .t-table .row-amount-total td:nth-child(3) { text-align: right; }
+.t-table .row-persons-total td:nth-child(2), .t-table .row-persons-total td:nth-child(3) { text-align: right; }
+
+/* ── Empty state ── */
+.empty-state { text-align: center; padding: 64px 24px; background: var(--white); border: 1px dashed var(--border); border-radius: var(--radius-lg); }
+.empty-state p { font-size: 15px; color: var(--muted); font-weight: 300; }
+
+/* ── Footer note ── */
+.footer-note { margin-top: 32px; padding: 16px 20px; background: var(--white); border-left: 3px solid var(--gold); border-radius: 0 var(--radius) var(--radius) 0; font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+/* ── Site footer ── */
+.site-footer { text-align: center; padding: 32px 24px; border-top: 1px solid var(--border-lt); font-size: 13px; color: var(--muted); font-weight: 300; }
+.site-footer strong { font-weight: 500; color: var(--navy); font-family: 'Cormorant Garamond', serif; font-size: 15px; }
+
+@media print {
+  .hero, .config-card, .site-footer, .btn-dl { display: none !important; }
+  .t-card { break-inside: avoid; box-shadow: none; border: 1px solid #ccc; }
+  body { background: white; }
+}
+@media (prefers-reduced-motion: reduce) { .t-card, .btn { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="hero" role="banner">
+  <svg class="cross-svg" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+    <rect x="20" y="4" width="8" height="40" rx="2" fill="#B8962E" opacity=".9"/>
+    <rect x="6" y="16" width="36" height="8" rx="2" fill="#B8962E" opacity=".9"/>
+    <circle cx="24" cy="20" r="14" stroke="#B8962E" stroke-width=".8" stroke-dasharray="3 4" opacity=".4"/>
+  </svg>
+  <h1>Parish <em>Fundraising</em> Calculator</h1>
+  <p class="hero-sub">Plan your next campaign — see what's possible with every congregation</p>
+  <div class="gold-rule"></div>
+</header>
+
+<main class="main" role="main">
+
+  <!-- ── Single config card ── -->
+  <div class="config-card" aria-label="Calculator configuration">
+    <div class="card-title">
+      <span class="ornament" aria-hidden="true">✦</span>
+      Configure your fundraising campaign
+    </div>
+
+    <!-- Target + currency -->
+    <div class="top-row">
+      <div class="field">
+        <label for="target-display">Fundraising target</label>
+        <input type="text" id="target-display" placeholder="e.g. 5,000,000" inputmode="numeric" aria-label="Fundraising target amount" />
+        <input type="hidden" id="target-raw" />
+      </div>
+       <div class="field">
+        <label for="parishioners-display">Estimated parishioners</label>
+        <input
+          type="text"
+          id="parishioners-display"
+          placeholder="e.g. 1,500"
+          inputmode="numeric"
+          aria-label="Estimated number of parishioners"
+        />
+        <input type="hidden" id="parishioners-raw" />
+      </div>
+      <div class="field">
+        <label for="currency">Currency</label>
+        <select id="currency" aria-label="Select currency">
+          <option value="₦">₦ — Naira</option>
+          <option value="$">$ — Dollar</option>
+          <option value="£">£ — Pound</option>
+          <option value="€">€ — Euro</option>
+          <option value="GH₵">GH₵ — Cedi</option>
+          <option value="KSh">KSh — Shilling</option>
+        </select>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- Default pledge tiers -->
+    <div class="section-label">Default pledge tiers (always included)</div>
+    <div class="default-chips" id="default-chips"></div>
+
+    <!-- Custom tiers -->
+    <div class="custom-rows" id="custom-rows"></div>
+
+    <div class="add-row">
+      <input type="text" id="new-tier-input" placeholder="Add a custom tier, e.g. 50,000" inputmode="numeric" aria-label="New custom tier amount" />
+      <button class="btn btn-gold" onclick="addCustomTier()" aria-label="Add tier">
+        <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1.5v11M1.5 7h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Add tier
+      </button>
+    </div>
+
+    <div class="gen-row">
+      <button class="btn btn-navy" onclick="calculate()" aria-label="Generate pledge templates">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M2 8h12M8 2v12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.2" opacity=".4"/>
+        </svg>
+        Generate templates
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Output ── -->
+  <div id="output">
+    <div class="empty-state" role="status" aria-live="polite">
+      <svg style="width:52px;height:52px;opacity:.2;display:block;margin:0 auto 16px" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+        <rect x="20" y="4" width="6" height="30" rx="1.5" fill="#1A2340"/>
+        <rect x="6" y="14" width="34" height="6" rx="1.5" fill="#1A2340"/>
+        <path d="M14 42h28M18 48h20" stroke="#1A2340" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <p>
+        Enter your fundraising target and estimated parishioners,
+        then click <strong>Generate templates</strong> to see realistic pledge scenarios.
+      </p>
+    </div>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <strong>Parish Fundraising Calculator</strong><br/>
+  Built with care for Catholic communities &nbsp;·&nbsp; Figures are planning estimates only
+</footer>
+
+<script>
+/* ── Data ── */
+const DEFAULT_TIERS = [
+  { label:"20,000", amount:20000, color:"#534AB7" },
+  { label:"10,000", amount:10000, color:"#0F6E56" },
+  { label:"5,000",  amount:5000,  color:"#D85A30" },
+  { label:"3,000",  amount:3000,  color:"#BA7517" },
+  { label:"2,000",  amount:2000,  color:"#993556" },
+  { label:"1,000",  amount:1000,  color:"#185FA5" },
+  { label:"500",    amount:500,   color:"#2E8B57" },
+];
+
+const GENERAL = { amount:200, color:"#5F5E5A", isGeneral:true };
+const CUSTOM_COLORS = ["#7B3F9E","#C0392B","#0E7490","#166534","#92400E","#1D4ED8","#BE185D"];
+let customTiers = [];
+
+/*
+  6 templates with PYRAMID psychology:
+  Each tier has MORE persons than the one above it (lower amount = more people).
+  The ratio array goes from fewest (top tier) to most (general).
+  Templates vary in steepness and overall size.
+*/
+const TEMPLATES = [
+  {
+    name:"Template A",
+    subtitle:"Balanced",
+    desc:"Moderate participation across all levels",
+    ratios:[1,2,4,8,15,30,60]
+  },
+  {
+    name:"Template B",
+    subtitle:"Parish-wide",
+    desc:"Broad participation from many families",
+    ratios:[1,3,6,12,25,50,100]
+  },
+  {
+    name:"Template C",
+    subtitle:"Mid-tier driven",
+    desc:"Strong participation in middle categories",
+    ratios:[1,4,10,20,30,40,60]
+  },
+  {
+    name:"Template D",
+    subtitle:"Major donor led",
+    desc:"Relies on high-value donors",
+    ratios:[5,8,12,18,25,35,50]
+  },
+  {
+    name:"Template E",
+    subtitle:"Small parish",
+    desc:"Designed for smaller congregations",
+    ratios:[1,2,3,5,8,12,20]
+  },
+  {
+    name:"Template F",
+    subtitle:"Large campaign",
+    desc:"Maximum community participation",
+    ratios:[1,3,8,20,40,80,150]
+  }
+];
+
+/* ── Formatting ── */
+function fmt(n, sym) { return sym + Math.round(n).toLocaleString(); }
+function parseRaw(v) { return parseFloat(v.replace(/,/g,'')) || 0; }
+
+/* ── Live comma formatting for inputs ── */
+function liveFormat(input, hiddenId) {
+  input.addEventListener('input', function() {
+    const raw = this.value.replace(/,/g,'');
+    if (!/^\d*$/.test(raw)) { this.value = this.value.slice(0,-1); return; }
+    const formatted = raw ? parseInt(raw,10).toLocaleString() : '';
+    const sel = this.selectionEnd, prev = this.value.length;
+    this.value = formatted;
+    const diff = formatted.length - prev;
+    this.setSelectionRange(sel+diff, sel+diff);
+    if (hiddenId) document.getElementById(hiddenId).value = raw;
+  });
+}
+liveFormat(document.getElementById('target-display'), 'target-raw');
+liveFormat(document.getElementById('parishioners-display'), 'parishioners-raw');
+liveFormat(document.getElementById('new-tier-input'), null);
+
+document.getElementById('target-display').addEventListener('keydown', e => { if (e.key==='Enter') calculate(); });
+document.getElementById('new-tier-input').addEventListener('keydown', e => { if (e.key==='Enter') addCustomTier(); });
+
+/* ── Render default chips ── */
+function renderDefaultChips() {
+  const sym = document.getElementById('currency').value;
+  document.getElementById('default-chips').innerHTML =
+    DEFAULT_TIERS.map(t => `
+      <span class="chip">
+        <span class="dot" style="background:${t.color}"></span>
+        ${sym}${t.amount.toLocaleString()}
+      </span>`).join('') +
+    `<span class="chip general"><span class="dot" style="background:#5F5E5A"></span>General (&lt; ${sym}500)</span>`;
+}
+renderDefaultChips();
+document.getElementById('currency').addEventListener('change', () => { renderDefaultChips(); renderCustomRows(); });
+
+/* ── Custom tiers ── */
+function renderCustomRows() {
+  const sym = document.getElementById('currency').value;
+  const container = document.getElementById('custom-rows');
+  if (!customTiers.length) { container.innerHTML = ''; return; }
+  container.innerHTML = customTiers.map((t,i) => `
+    <div class="custom-row">
+      <span class="chip-custom">
+        <span class="dot" style="background:${t.color};width:8px;height:8px;border-radius:50%;"></span>
+        ${sym}${t.amount.toLocaleString()}
+      </span>
+      <button class="btn-remove" onclick="removeCustomTier(${i})" aria-label="Remove ${sym}${t.amount.toLocaleString()} tier">
+        <svg viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1 1l8 8M9 1L1 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>`).join('');
+}
+
+function addCustomTier() {
+  const raw = parseRaw(document.getElementById('new-tier-input').value);
+  if (!raw || raw < 1000) { alert('Custom tiers must be ₦1,000 or more.'); return; }
+  const all = [...DEFAULT_TIERS.map(t=>t.amount), ...customTiers.map(t=>t.amount)];
+  if (all.includes(raw)) { alert('This tier amount already exists.'); return; }
+  customTiers.push({ amount:raw, color:CUSTOM_COLORS[customTiers.length % CUSTOM_COLORS.length], isCustom:true });
+  customTiers.sort((a,b)=>b.amount-a.amount);
+  document.getElementById('new-tier-input').value = '';
+  renderCustomRows();
+}
+
+function removeCustomTier(i) {
+  customTiers.splice(i,1);
+  renderCustomRows();
+}
+
+/* ── Build active tier list ── */
+function buildTiers() {
+  const all = [...DEFAULT_TIERS, ...customTiers].sort((a,b)=>b.amount-a.amount);
+  return [...all, GENERAL];
+}
+
+/* ── Scale one template to target, preserving pyramid shape ── */
+function scaleTiers(activeTiers, baseRatios, target) {
+  // Build ratio array matching activeTiers length
+  // If custom tiers added, interpolate their ratios from neighbours
+  const n = activeTiers.length;
+  const defCount = DEFAULT_TIERS.length + 1; // +general
+  let ratios = [...baseRatios];
+
+  if (n > defCount) {
+    const fullRatios = [];
+    for (let i = 0; i < n; i++) {
+      const tier = activeTiers[i];
+      if (tier.isGeneral) {
+        fullRatios.push(ratios[ratios.length-1]);
+      } else if (tier.isCustom) {
+        const above = DEFAULT_TIERS.filter(d => d.amount > tier.amount).length;
+        const iAbove = Math.max(0, above - 1);
+        const iBelow = Math.min(above, ratios.length - 2);
+        const r1 = ratios[iAbove] || ratios[0];
+        const r2 = ratios[iBelow+1] || ratios[ratios.length-2];
+        fullRatios.push((r1 + r2) / 2);
+      } else {
+        const defIdx = DEFAULT_TIERS.findIndex(d => d.amount === tier.amount);
+        fullRatios.push(ratios[defIdx] !== undefined ? ratios[defIdx] : ratios[0]);
+      }
+    }
+    ratios = fullRatios;
+  }
+
+  const subtotal = activeTiers.reduce((s, tier, i) => s + tier.amount * (ratios[i]||1), 0);
+  const scale = target / subtotal;
+  return activeTiers.map((tier, i) => ({
+    ...tier,
+    count: Math.max(1, Math.round((ratios[i]||1) * scale)),
+  }));
+}
+
+/* ── Download a single template as printable HTML ── */
+function downloadTemplate(name, tiers, totalAmt, totalPersons, sym, target) {
+  const pct = ((totalAmt/target)*100).toFixed(1);
+  const rows = tiers.map(r => {
+    const lbl = r.isGeneral ? `General (any amount &lt; ${sym}500)` : `${sym}${r.amount.toLocaleString()}${r.isCustom?' <span style="font-size:10px;background:#F5EDD6;color:#B8962E;padding:1px 6px;border-radius:999px;border:1px solid rgba(184,150,46,.3)">custom</span>':''}`;
+    return `<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${r.color};margin-right:8px;vertical-align:middle"></span>${lbl}</td><td style="text-align:right">${r.count.toLocaleString()}</td><td style="text-align:right">${fmt(r.amount*r.count,sym)}</td></tr>`;
+  }).join('');
+
+  const doc = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
+<title>${name} — Parish Fundraising</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Inter',sans-serif;background:#FAF7F2;color:#1A1A1A;padding:40px;max-width:680px;margin:auto}
+.hdr{text-align:center;padding:30px 20px 24px;background:#1A2340;border-radius:14px;margin-bottom:28px}
+.hdr .cross{color:#D4AF55;font-size:26px;margin-bottom:8px}
+.hdr h1{font-family:'Cormorant Garamond',serif;font-size:1.9rem;font-weight:600;color:#fff}.hdr h1 em{color:#D4AF55;font-style:italic}
+.hdr p{font-size:12px;color:rgba(255,255,255,.5);margin-top:5px}
+.badge{display:inline-block;margin-top:10px;background:rgba(184,150,46,.2);border:1px solid rgba(184,150,46,.4);border-radius:999px;padding:4px 14px;font-size:12.5px;font-weight:600;color:#D4AF55}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 12px rgba(26,35,64,.07)}
+thead th{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:#6B6B6B;background:#F8F6F1;padding:9px 16px;text-align:left;border-bottom:1px solid rgba(0,0,0,.08)}
+thead th:nth-child(2),thead th:nth-child(3){text-align:right}
+tbody td{padding:9px 16px;font-size:13px;border-bottom:1px solid rgba(0,0,0,.04)}
+tbody td:nth-child(2),tbody td:nth-child(3){text-align:right}
+tbody td:nth-child(3){font-weight:500}
+.r-amt td{background:#F3F0E8;font-weight:600;font-size:13px;border-top:1.5px solid rgba(184,150,46,.22);color:#1A2340;border-bottom:none}
+.r-amt td:nth-child(2),.r-amt td:nth-child(3){text-align:right}
+.r-ppl td{background:#F5EDD6;font-size:12.5px;font-weight:600;color:#B8962E;border-bottom:none}
+.r-ppl td:nth-child(2),.r-ppl td:nth-child(3){text-align:right}
+.note{margin-top:22px;padding:13px 16px;background:#fff;border-left:3px solid #B8962E;border-radius:0 8px 8px 0;font-size:12px;color:#6B6B6B;line-height:1.6}
+.ft{text-align:center;margin-top:24px;font-size:11px;color:#bbb}
+@media print{body{padding:20px}.hdr{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>
+</head><body>
+<div class="hdr"><div class="cross">✝</div>
+<h1>Parish <em>Fundraising</em> Plan</h1><p>${name}</p>
+<div class="badge">Target: ${fmt(target,sym)}</div></div>
+<table><thead><tr><th>Pledge level</th><th>Persons</th><th>Subtotal</th></tr></thead>
+<tbody>${rows}
+<tr class="r-amt"><td>Total raised</td><td></td><td>${fmt(totalAmt,sym)} (${pct}%)</td></tr>
+<tr class="r-ppl"><td>Total persons</td><td>${parishioners
+  ? `<br><br><strong>Estimated parish size:</strong> ${parishioners.toLocaleString()} parishioners.`
+  : ''}</td><td></td></tr>
+</tbody></table>
+<div class="note"><strong>Note:</strong> The General tier covers any contribution below ${sym}500. An average of ${sym}200 per person is used for planning. Adjust as needed.</div>
+<div class="ft">Parish Fundraising Calculator · Figures are planning estimates only</div>
+</body></html>`;
+
+  const blob = new Blob([doc],{type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `fundraising-${name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}.html`;
+  a.click(); URL.revokeObjectURL(url);
+}
+
+/* ── Main calculate ── */
+function calculate() {
+  const raw = parseFloat(document.getElementById('target-raw').value || document.getElementById('target-display').value.replace(/,/g,''));
+  const sym = document.getElementById('currency').value;
+  if (!raw || raw <= 0) { alert('Please enter a valid target amount.'); document.getElementById('target-display').focus(); return; }
+
+  const activeTiers = buildTiers();
+  const customCount = customTiers.length;
+  const parishioners = parseInt(
+  document.getElementById('parishioners-raw').value ||
+  document.getElementById('parishioners-display').value.replace(/,/g,'')
+) || 0;
+  window.__lastTiers = {};
+
+  console.log('Calculating with target:', raw, 'and parishioners:', parishioners);
+
+  let html = `
+    <div class="section-heading">
+      <h2>Pledge Templates</h2>
+      <span class="pill">6 scenarios${customCount}</span>
+    </div>
+    <div class="templates-grid">`;
+
+  TEMPLATES.forEach(tmpl => {
+    const tiers = scaleTiers(activeTiers, tmpl.ratios, raw);
+    const totalAmt = tiers.reduce((s,r) => s + r.amount * r.count, 0);
+    const totalPersons = tiers.reduce((s,r) => s + r.count, 0);
+    const pct = ((totalAmt/raw)*100).toFixed(1);
+    const key = tmpl.name.replace(/\s+/g,'');
+    window.__lastTiers[key] = tiers;
+
+    const dlArgs = `"${tmpl.name} — ${tmpl.subtitle}",window.__lastTiers["${key}"],${totalAmt},${totalPersons},"${sym}",${raw}`;
+
+    let rows = '';
+    tiers.forEach(r => {
+      const sub = r.amount * r.count;
+      let lbl;
+      if (r.isGeneral) lbl = `General &lt; ${sym}500`;
+      else { lbl = `${sym}${r.amount.toLocaleString()}`; }
+      rows += `<tr>
+        <td><span class="tier-dot" style="background:${r.color}" aria-hidden="true"></span>${lbl}</td>
+        <td>${r.count.toLocaleString()}</td>
+        <td>${fmt(sub,sym)}</td>
+      </tr>`;
+    });
+
+    html += `
+    <div class="t-card" role="region" aria-label="${tmpl.name}: ${tmpl.subtitle}">
+      <div class="t-card-header">
+        <div class="t-header-top">
+          <div>
+            <div class="t-name">${tmpl.name} — ${tmpl.subtitle}</div>
+            <div class="t-desc">${tmpl.desc}</div>
+          </div>
+          <button class="btn-dl" onclick="downloadTemplate(${dlArgs})" aria-label="Download ${tmpl.name}">
+            <svg viewBox="0 0 15 15" fill="none" aria-hidden="true"><path d="M7.5 2v8M4 7l3.5 3.5L11 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12h11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            Download
+          </button>
+        </div>
+        <div class="t-total-badge">${fmt(totalAmt,sym)} &nbsp;(${pct}%)</div>
+      </div>
+      <table class="t-table" aria-label="Pledge breakdown for ${tmpl.name}">
+        <thead><tr><th>Pledge level</th><th>Persons</th><th>Subtotal</th></tr></thead>
+        <tbody>
+          ${rows}
+          <tr class="row-amount-total"><td>Total raised</td><td></td><td>${fmt(totalAmt,sym)}</td></tr>
+          <tr class="row-persons-total">
+            <td>Total persons</td>
+            <td>
+              ${totalPersons.toLocaleString()}
+              ${parishioners
+                ? `<br><small style="color:${totalPersons <= parishioners ? '#0F6E56' : '#C0392B'}">
+                    ${totalPersons <= parishioners
+                      ? 'Fits parish size'
+                      : 'Exceeds parish size'}
+                  </small>`
+                : ''}
+            </td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>`;
+  });
+
+  html += `</div>
+    <div class="footer-note" role="note">
+      <strong>Note:</strong> The <em>General</em> tier covers any contribution below ${sym}500 — an average of ${sym}200 per person is used for calculation.
+      Each template is pyramid-shaped: more people participate at lower pledge levels.
+      Adjust to match your parish's actual capacity. Your Finance Committee should validate before publication.
+    </div>`;
+
+  document.getElementById('output').innerHTML = html;
+  document.getElementById('output').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+</script>
+</body>
+</html>
